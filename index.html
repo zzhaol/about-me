@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terry Zhuo</title>
+<meta name="claude:search" content="An animated one-page personal portfolio for a finance and quant student developer. It has a moving particle-wave hero, scroll-reveal sections, a side progress rail, and clickable internship cards that open a full case-study post for each role. Dark slate-blue technical style, like a developer portfolio or interactive online resume.">
+<meta name="description" content="Terry Zhuo: market risk, derivatives valuation and AI tools for finance. HKUST RMBI.">
+<meta property="og:title" content="Terry Zhuo · markets, risk and data">
+<meta property="og:description" content="Quant valuation and risk, credit analytics, and Python/AI tools for finance. HKUST RMBI.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#172a46">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#172a46;--bg2:#13233c;--card:#1e3557;--card2:#24406a;--line:rgba(140,180,235,.18);--ink:#eef4fc;--mute:#9fb4d0;--cy:#6fd6ff;--vi:#9aa9ff;--co:#ff9474;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Manrope,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.mono{font-family:var(--mono)}
+::selection{background:var(--cy);color:#0b1a30}
+/* glow that follows cursor */
+#glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(500px circle at var(--mx,50%) var(--my,30%),rgba(111,214,255,.08),transparent 60%)}
+/* progress + header */
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--cy),var(--vi),var(--co));z-index:30}
+header{position:fixed;top:0;left:0;right:0;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.s{background:rgba(19,35,60,.82);backdrop-filter:blur(12px);border-color:var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700}
+.logo i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:500 13px var(--mono);font-style:normal;background:linear-gradient(135deg,var(--cy),var(--vi));color:#0b1a30}
+.logo small{display:block;font:11px var(--mono);color:var(--mute);font-weight:400}
+nav{display:flex;gap:2px;margin-left:auto}
+nav a{position:relative;padding:10px 12px;font-size:14px;color:var(--mute);transition:color .2s}
+nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--cy);transform:scaleX(0);transition:transform .3s var(--ease)}
+nav a:hover,nav a.on{color:var(--ink)}nav a.on::after{transform:scaleX(1)}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;background:var(--cy);color:#0b1a30;transition:transform .2s,box-shadow .2s}
+.cta:hover{box-shadow:0 8px 30px rgba(111,214,255,.35)}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.cta.ghost:hover{border-color:var(--cy);box-shadow:none}
+.cta svg{width:17px;height:17px}
+/* rail */
+#rail{position:fixed;left:clamp(10px,2vw,28px);top:120px;bottom:60px;width:2px;background:var(--line);z-index:10}
+#rail b{position:absolute;left:0;top:0;width:2px;height:0;background:linear-gradient(var(--cy),var(--vi))}
+#rail a{position:absolute;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--mute);transition:.3s}
+#rail a.on{border-color:var(--cy);background:var(--cy);box-shadow:0 0 0 5px rgba(111,214,255,.18)}
+#rail a span{position:absolute;left:20px;top:-6px;font:11px var(--mono);color:var(--mute);white-space:nowrap;opacity:0;transition:.2s}
+#rail a:hover span,#rail a.on span{opacity:1}
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(900px 600px at 75% 40%,#22406b,transparent 70%),var(--bg)}
+#wave{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-top:110px;padding-bottom:80px}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font:12px var(--mono);color:var(--mute);background:rgba(19,35,60,.6);backdrop-filter:blur(6px)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#7dffb0;box-shadow:0 0 10px #7dffb0;animation:pulse 2s infinite}
+h1{font-size:clamp(52px,10vw,124px);line-height:.95;letter-spacing:-.04em;margin:22px 0 10px;font-weight:800}
+h1 .ln{display:block;overflow:hidden}
+h1 .ln span{display:block;animation:rise 1s var(--ease) both}
+h1 .ln:nth-child(2) span{animation-delay:.12s;background:linear-gradient(90deg,var(--cy),var(--vi) 60%,var(--co));-webkit-background-clip:text;background-clip:text;color:transparent}
+.type{font:500 clamp(20px,2.6vw,30px) var(--mono);color:var(--ink);min-height:1.5em;margin:18px 0}
+.type b{color:var(--cy);font-weight:500}
+.type u{display:inline-block;width:.6em;height:1.1em;vertical-align:-.15em;background:var(--cy);text-decoration:none;animation:blink 1s steps(1) infinite;margin-left:2px}
+.hero p.sub{max-width:560px;color:var(--mute);font-size:18px;margin:0 0 30px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:60px;max-width:820px;border-top:1px solid var(--line);padding-top:24px}
+.meta div small{display:block;font:11px var(--mono);color:var(--mute);margin-bottom:4px}
+.meta div{font-weight:600;font-size:15px}
+.scrolld{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;font:11px var(--mono);color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scrolld i{width:1px;height:38px;background:linear-gradient(var(--cy),transparent);animation:drop 1.8s infinite}
+/* section */
+section{position:relative;z-index:1;padding:120px 0}
+section.alt{background:var(--bg2)}
+.sh{display:flex;align-items:center;gap:14px;font:12px var(--mono);color:var(--mute);margin-bottom:26px}
+.sh b{width:34px;height:34px;border-radius:50%;border:1px solid var(--cy);color:var(--cy);display:grid;place-items:center;font-weight:500}
+.sh hr{flex:1;border:0;border-top:1px solid var(--line)}
+h2{font-size:clamp(36px,5.6vw,72px);line-height:1.02;letter-spacing:-.03em;margin:0 0 28px;font-weight:800;max-width:15ch}
+h2 em{font-style:normal;color:var(--cy)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+/* about */
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;align-items:start}
+.ab p{color:#cbd8ea;font-size:18px;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.st{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.st b{display:block;font:500 clamp(34px,4vw,48px)/1 var(--mono);color:var(--cy)}
+.st span{font-size:14px;color:var(--mute)}
+.fx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:70px}
+.fi{position:relative;padding:22px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden;transition:transform .4s var(--ease),border-color .3s}
+.fi:hover{transform:translateY(-6px);border-color:var(--c)}
+.fi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c);transform:scaleX(0);transform-origin:0;transition:transform .5s var(--ease)}
+.fi:hover::after{transform:none}
+.fi svg{width:100%;height:46px;color:var(--c);margin-bottom:14px}
+.fi svg .an{stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1.6s var(--ease)}
+.rv.in .fi svg .an,.fx.in svg .an{stroke-dashoffset:0}
+.fi h3{margin:0 0 6px;font-size:19px}.fi p{margin:0;font-size:14px;color:var(--mute);line-height:1.5}
+.fi .why{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:#d5e1ef;line-height:1.55}
+.fi .why b{display:block;font:500 11px var(--mono);color:var(--c);margin-bottom:4px}
+.lang{display:flex;margin-left:12px;border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{min-height:36px;min-width:44px;padding:0 12px;border-radius:999px;font:500 13px var(--mono);color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--cy);color:#0b1a30}
+nav+.lang{margin-left:12px}
+.crow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:10px}
+.crow a{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.crow a:hover{transform:translateY(-3px);border-color:var(--cy);box-shadow:0 10px 30px rgba(111,214,255,.18)}
+.crow svg{width:20px;height:20px;color:var(--cy)}
+html[lang^=zh] h1,html[lang^=zh] h2{letter-spacing:0}
+/* experience list */
+.xl{border-top:1px solid var(--line)}
+.xr{position:relative;display:grid;grid-template-columns:60px 180px minmax(0,1fr) 52px;gap:20px;align-items:center;width:100%;text-align:left;padding:30px 12px;border-bottom:1px solid var(--line);overflow:hidden;transition:padding .4s var(--ease)}
+.xr::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 70%);transform:translateX(-101%);transition:transform .6s var(--ease)}
+.xr:hover::before,.xr:focus-visible::before{transform:none}
+.xr:hover{padding-left:24px}
+.xr>*{position:relative}
+.xr .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:12px var(--mono);border:1px solid var(--c);color:var(--c)}
+.xr .d{font:13px var(--mono);color:var(--mute)}
+.xr .d span{display:inline-block;margin-top:8px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;font-size:11px;color:var(--c)}
+.xr .co{font:12px var(--mono);color:var(--c);letter-spacing:.04em}
+.xr h3{margin:2px 0 4px;font-size:clamp(22px,2.6vw,32px);line-height:1.15;letter-spacing:-.02em}
+.xr .k{font:12px var(--mono);color:var(--mute)}
+.xr .go{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.4s var(--ease)}
+.xr:hover .go{background:var(--c);border-color:var(--c);color:#0b1a30;transform:rotate(-45deg)}
+.xr .go svg{width:18px;height:18px}
+/* projects */
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.pc{position:relative;text-align:left;padding:34px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .3s var(--ease),border-color .3s;transform-style:preserve-3d;display:flex;flex-direction:column;min-height:420px}
+.pc::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--x,50%) var(--y,0%),rgba(111,214,255,.16),transparent 60%);opacity:0;transition:opacity .3s}
+.pc:hover::before{opacity:1}.pc:hover{border-color:rgba(111,214,255,.45)}
+.pc>*{position:relative}
+.pc .k{font:12px var(--mono);color:var(--co)}
+.pc h3{font-size:clamp(24px,2.8vw,34px);line-height:1.1;letter-spacing:-.02em;margin:14px 0}
+.pc p{color:#cbd8ea;margin:0 0 20px}
+.pc .art{display:block;width:100%;height:150px;margin:-6px 0 18px;color:var(--c);border-radius:14px;background:rgba(8,18,34,.35);border:1px solid var(--line)}
+.pc.sm .art{height:130px}
+.art text{font:11px "JetBrains Mono",monospace;fill:#9fb4d0}
+.art .an{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--ease) .2s}
+.art .fd{opacity:0;transition:opacity .8s 1s}
+.rv.in .art .an,#pn .art .an{stroke-dashoffset:0}.rv.in .art .fd,#pn .art .fd{opacity:1}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font:12px var(--mono);padding:5px 10px;border-radius:999px;background:rgba(111,214,255,.1);color:var(--cy);border:1px solid rgba(111,214,255,.2)}
+.more{margin-top:20px;font:13px var(--mono);color:var(--ink);display:flex;align-items:center;gap:8px}
+.more::after{content:"→";transition:transform .3s}.pc:hover .more::after{transform:translateX(6px)}
+/* skills */
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.sk{padding:28px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.sk h3{margin:0 0 16px;font-size:19px}
+.sk .tags span{font-size:13px;padding:7px 12px}
+.edu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.edu .sk p{margin:0;color:#cbd8ea}.edu .sk small{display:block;font:12px var(--mono);color:var(--mute);margin-bottom:6px}
+.pc.sm{min-height:0}.pc.sm h3{font-size:clamp(20px,2.2vw,26px)}
+.pc .note{font-size:13px;color:var(--mute);margin:-8px 0 16px}
+.bx{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.bx .bc{padding:30px}
+.peaks{display:flex;align-items:flex-end;gap:14px;height:190px;margin:22px 0 8px;border-bottom:1px solid var(--line)}
+.peaks div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;text-align:center}
+.peaks i{display:block;width:100%;height:0;background:linear-gradient(180deg,#ffffff 0 6%,var(--cy) 6%,rgba(111,214,255,.15));clip-path:polygon(50% 0,100% 100%,0 100%);transition:height 1.4s var(--ease)}
+.rv.in .peaks i{height:var(--h)}
+.peaks b{font:500 12px var(--mono);color:var(--ink);margin:0 0 6px}
+.pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;font-size:13px;text-align:center}
+.pl strong{display:block;font-size:14px}.pl span{color:var(--mute);font-size:12px}
+.bl{list-style:none;margin:16px 0 0;padding:0}
+.bl li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;color:#cbd8ea}
+.bl li b{font:500 15px var(--mono);color:var(--co);min-width:3.2em}
+.aw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}
+.aw .sk{position:relative;overflow:hidden}
+.aw .sk b{display:inline-block;font:500 12px var(--mono);padding:4px 10px;border-radius:999px;margin-bottom:14px;color:#0b1a30;background:var(--c)}
+.aw .sk::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent),transparent 70%)}
+.bs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}
+/* beyond */
+.bg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.bc{padding:26px;border-radius:18px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);transition:transform .4s var(--ease)}
+.bc:hover{transform:translateY(-6px)}
+.bc b{display:block;font:500 13px var(--mono);color:var(--co);margin-bottom:10px}
+.bc h3{margin:0 0 8px;font-size:20px}.bc p{margin:0;color:var(--mute);font-size:15px}
+/* contact */
+.ct{text-align:center;padding:150px 0}
+.ct h2{margin:0 auto 22px;max-width:16ch}
+.mail{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;font:500 clamp(18px,3vw,30px) var(--mono);padding:16px 26px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.mail button{font:13px var(--mono);padding:10px 14px;min-height:44px;border-radius:10px;background:var(--cy);color:#0b1a30}
+.ct .btns{justify-content:center;margin-top:26px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:26px 0;font:12px var(--mono);color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* case panel */
+#ov{position:fixed;inset:0;z-index:40;background:rgba(8,16,30,.6);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s}
+#ov.on{opacity:1;pointer-events:auto}
+#pn{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(880px,100%);background:var(--bg2);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .6s var(--ease);overflow-y:auto;overscroll-behavior:contain}
+#pn.on{transform:none}
+.pbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px clamp(18px,4vw,44px);background:rgba(19,35,60,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mute)}
+.pbar div{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.2s}
+.ib:hover{border-color:var(--c,var(--cy));color:var(--c,var(--cy))}
+.ib svg{width:18px;height:18px}
+.pc-h{padding:56px clamp(18px,4vw,44px) 40px;background:radial-gradient(600px 300px at 90% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.pc-h .co{font:13px var(--mono);color:var(--c)}
+.pc-h h2{font-size:clamp(34px,5vw,58px);margin:10px 0 14px;max-width:none}
+.pc-h .when{font:13px var(--mono);color:var(--mute)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.kp div{padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.kp b{display:block;font:500 clamp(26px,3.4vw,36px)/1.1 var(--mono);color:var(--c)}
+.kp span{font-size:13px;color:var(--mute)}
+.pb{padding:10px clamp(18px,4vw,44px) 60px}
+.pb h4{font:500 12px var(--mono);color:var(--c);margin:40px 0 14px;display:flex;align-items:center;gap:12px}
+.pb h4::after{content:"";flex:1;border-top:1px solid var(--line)}
+.pb p{color:#cbd8ea;margin:0 0 14px;max-width:68ch}
+.steps{display:grid;gap:14px}
+.steps div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.steps i{font:500 13px var(--mono);font-style:normal;color:var(--c);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent)}
+.steps strong{display:block;margin-bottom:4px}
+.steps p{margin:0;font-size:15px}
+.todo{margin-top:36px;padding:20px 22px;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);border-radius:14px;font-size:15px;color:var(--mute)}
+.todo b{color:var(--ink)}
+.todo ul{margin:8px 0 0;padding-left:20px}
+.pnav{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:40px}
+.pnav button{text-align:left;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card);transition:border-color .2s}
+.pnav button:hover{border-color:var(--c)}
+.pnav button:last-child{text-align:right}
+.pnav small{display:block;font:11px var(--mono);color:var(--mute)}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{opacity:.4}}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:1000px){.fx{grid-template-columns:repeat(2,minmax(0,1fr))}#rail{display:none}.bs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+ nav{display:none}.lang{margin-left:auto}
+ .ab,.pg,.sg,.edu,.bx,.aw{grid-template-columns:minmax(0,1fr)}
+ .xr{grid-template-columns:44px minmax(0,1fr) 46px;gap:14px}
+ .xr .d{grid-column:2;grid-row:2}
+ .xr>div:nth-child(3){grid-column:2;grid-row:1}
+ .xr .go{grid-column:3;grid-row:1/3}
+ .meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ section{padding:80px 0}
+}
+@media(max-width:560px){.kp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bs{grid-template-columns:minmax(0,1fr)}.peaks{gap:8px}.fx{grid-template-columns:minmax(0,1fr)}.pnav{grid-template-columns:minmax(0,1fr)}.hcta{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="prog"></div>
+<header id="hd"><div class="wrap">
+ <a class="logo" href="#top"><i>TZ</i><span>Terry Zhuo<small><span data-i="lg">markets · derivatives · risk · data</span></small></span></a>
+ <nav id="nav"><a href="#about"><span data-i="n1">About</span></a><a href="#experience"><span data-i="n2">Experience</span></a><a href="#projects"><span data-i="n3">Projects</span></a><a href="#skills"><span data-i="n4">Skills</span></a><a href="#contact"><span data-i="n5">Contact</span></a></nav>
+ <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="zh" aria-pressed="false">中文</button></div>
+ <a class="cta hcta" href="mailto:hereiszzl@gmail.com"><span data-i="hc">Contact me</span></a>
+</div></header>
+<div id="rail"><b id="rf"></b></div>
+
+<div class="hero" id="top">
+ <canvas id="wave" aria-hidden="true"></canvas>
+ <div class="wrap">
+  <span class="chip"><i></i><span data-i="chip">Hong Kong · global markets · derivatives · banking · risk · tech</span></span>
+  <h1><span class="ln"><span>Terry</span></span><span class="ln"><span>Zhuo.</span></span></h1>
+  <div class="type" aria-live="polite"><b>&gt;</b> <span id="tw"></span><u></u></div>
+  <p class="sub"><span data-i="sub">HKUST Risk Management student with an Actuarial Maths minor. I work in quantitative risk: pricing derivatives, validating models, and building Python and AI tools for finance teams.</span></p>
+  <div class="btns">
+   <a class="cta" href="#experience"><span data-i="see">See my work</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+   <a class="cta ghost" href="https://github.com/zzhaol">GitHub</a>
+   <a class="cta ghost" href="https://www.linkedin.com/in/zzlterry/">LinkedIn</a>
+  </div>
+  <div class="meta">
+   <div><small data-i="m1">Study</small><span data-i="m1v">HKUST RMBI · Actuarial Maths minor</span></div>
+   <div><small data-i="m2">Focus</small><span data-i="m2v">Macro · derivatives · data</span></div>
+   <div><small data-i="m3">Exchange</small><span data-i="m3v">Yonsei University, Seoul</span></div>
+  </div>
+ </div>
+ <div class="scrolld"><span data-i="scr">scroll</span><i></i></div>
+</div>
+
+<section id="about"><div class="wrap">
+ <div class="sh rv"><b>01</b><span data-i="s1">About</span><hr></div>
+ <div class="ab">
+  <h2 class="rv"><span data-i="ah">I like a good <em>puzzle.</em></span></h2>
+  <div class="rv">
+   <p><span data-i="ap1">A price that does not match the client's number. A billion records that must reconcile after a database move. A Monte Carlo model that needs one more regressor. To me, these are puzzles, and I do not stop until every piece fits.</span></p>
+   <p><span data-i="ap2">That habit took me from fintech data work, to asset management, to credit risk analytics at a global bank, and now to quantitative risk and derivatives valuation. Outside work I build research tools with Python, LLMs and RAG, and I plan routes up mountains, which is a different kind of puzzle.</span></p>
+   <div class="stats">
+    <div class="st"><b data-n="4">0</b><span><span data-i="st1">finance internships</span></span></div>
+    <div class="st"><b data-n="1" data-s="B+">0</b><span><span data-i="st2">historical records reconciled in a data migration</span></span></div>
+    <div class="st"><b data-n="400" data-s="+">0</b><span><span data-i="st3">derivative contracts in a model validation</span></span></div>
+    <div class="st"><b data-n="80" data-s="%">0</b><span><span data-i="st4">less runtime after I vectorised a credit pipeline</span></span></div>
+   </div>
+  </div>
+ </div>
+ <div class="sh rv" style="margin-top:80px;margin-bottom:0"><b>+</b><span data-i="care">What I care about</span><hr></div>
+ <div class="fx rv" id="fx" style="margin-top:24px"></div>
+</div></section>
+
+<section id="experience" class="alt"><div class="wrap">
+ <div class="sh rv"><b>02</b><span data-i="s2">Experience</span><hr><span><span data-i="s2h">click a role to open its story</span></span></div>
+ <h2 class="rv"><span data-i="eh">Four roles, <em>one direction.</em></span></h2>
+ <div class="xl" id="xl"></div>
+</div></section>
+
+<section id="projects"><div class="wrap">
+ <div class="sh rv"><b>03</b><span data-i="s3">Projects</span><hr></div>
+ <h2 class="rv"><span data-i="ph">Things I <em>built.</em></span></h2>
+ <div class="pg" id="pg"></div>
+</div></section>
+
+<section id="skills" class="alt">
+ <div class="wrap">
+  <div class="sh rv"><b>04</b><span data-i="s4">Skills</span><hr></div>
+  <h2 class="rv"><span data-i="kh">The <em>tool kit.</em></span></h2>
+  <div class="sg" id="sg"></div>
+  <div class="edu" id="edu"></div>
+  <div class="aw" id="aw"></div>
+  <div class="sh rv" style="margin-top:90px"><b>05</b><span data-i="s5">Beyond work</span><hr></div>
+  <div class="bx">
+   <div class="bc rv"><b data-i="mt">Mountaineering</b><h3><span data-i="mth">Peaks I have climbed</span></h3><p><span data-i="mtp">Height above sea level.</span></p><div class="peaks" id="pk"></div><div class="pl" id="pkl"></div></div>
+   <div class="bc rv"><b data-i="dt">HKUST Drama Society</b><h3><span data-i="dth">Financial Secretary · 2024–2025</span></h3><p><span data-i="dtp">I ran the money side of a busy student society.</span></p><ul class="bl" id="dr"></ul></div>
+  </div>
+  <div class="bs" id="bgx"></div>
+ </div>
+</section>
+
+<section id="contact" class="ct"><div class="wrap">
+ <div class="sh rv" style="justify-content:center"><b>06</b><span data-i="s6">Contact</span></div>
+ <h2 class="rv"><span data-i="ch">Let's talk <em>markets.</em></span></h2>
+ <div class="crow rv"><a href="https://www.linkedin.com/in/zzlterry/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5Z"/></svg><span>LinkedIn</span></a><a href="https://github.com/zzhaol"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a><a href="mailto:hereiszzl@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>hereiszzl@gmail.com</span></a></div>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 Terry Zhuo</span><span><span data-i="ft">Hong Kong · built for GitHub Pages</span></span></div></footer>
+
+<div id="ov"></div>
+<aside id="pn" role="dialog" aria-modal="true" aria-label="Case study"></aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+const casesEN=[
+ {id:"ey",c:"#ffd36e",co:"EY",role:"Quantitative Valuation and Market Risk Intern",when:"Jun 2026 – now",tag:"Quant risk",
+  k:"OTC pricing library · model validation · FRTB",
+  sum:"I work in the quantitative risk team. I build pricing code for OTC derivatives, validate clients' market risk models, and research new methods for pricing and risk.",
+  kp:[["6","classes in the pricing library"],["400+","contracts in model validation"],["3","regulatory knowledge decks"]],
+  steps:[["OTC derivatives pricing library","I co-built an object-oriented Python library for FX, equity and rates derivatives: swaps, TRS, forwards and options. I wrote 6 classes, such as yield curve bootstrapping, dividend yield models and calendar. The library is for in-house pricing and for licensing to clients."],
+   ["Market risk model validation","I rebuilt a securities client's risk metrics in Excel/VBA for a fixed income derivatives portfolio of 400+ contracts, and checked them against the client's own approach."],
+   ["End-to-end test cases","I designed test cases for FICC pricing and utilities, such as futures basis, convenience yield, bond yield bootstrapping and trade valuation, in Python and Excel/Numerix. The results went into model validation reports and client meetings."],
+   ["Regulatory research","I researched HKMA and SFC rules on market risk and counterparty credit risk stress tests, FRTB, Greeks and risk monitoring. I made 3 knowledge-sharing decks for bank and securities clients."],
+   ["American options with Monte Carlo","I studied the least-squares Monte Carlo method and coded it in Python: path generator, regressor and payoff. It supports in-house pricing and payoff validation."],
+   ["Equity factor risk for IPOs","I researched a Barra-style factor model for IPO stocks: descriptor-to-factor build, style exposures (Size, Value, Leverage, Growth) and valuation risk for stocks with no price history."]],
+  tools:["Python","OOP","Excel/VBA","Numerix","Monte Carlo","FRTB","Greeks"]},
+ {id:"hsbc",c:"#ff8f8f",co:"HSBC",role:"Wholesale Analytics Intern",when:"Jan – May 2026",tag:"Credit risk",
+  k:"40M+ cash flows · 1B+ records reconciled · −80% runtime",
+  sum:"I worked in wholesale credit risk analytics. My work was data that feeds credit risk numbers: default records, loss data, rating model inputs, and a large database migration.",
+  kp:[["40M+","cash flow records validated"],["1B+","records reconciled"],["~80%","runtime cut"]],
+  steps:[["LGD and EAD data","I compiled and validated 40M+ customer cash flow records with SQL and SAS to compute default outstandings, Loss-Given-Default and Exposure-At-Default for group credit risk reporting."],
+   ["Default and loss analysis","I analysed default and loss data across a corporate portfolio in 17 regions to find the drivers of APAC credit exposure."],
+   ["Rating model accuracy","I validated counterparty data in SAS, reconciled default records and cash flows with global teams, and fixed inputs in the master default list. Rating model accuracy went to 99%."],
+   ["Faster pipeline","I changed a credit model evaluation pipeline from row-by-row processing to vectorised Python arrays. Runtime went down by about 80%."],
+   ["Automation","I built 8 Python automation programs and updated task guides. Processing time went down by 23%, with 100% transformation accuracy."],
+   ["SAS to Altair migration","I led data integrity checks for the migration. I reconciled 1B+ historical records with stratified sampling and segment-level comparison, and wrote discrepancy reports with root causes."],
+   ["Default case reports","I wrote bi-monthly APAC default case summaries for global risk meetings."]],
+  tools:["Python","SQL","SAS","Altair","LGD / EAD","Vectorisation"]},
+ {id:"axial",c:"#9aa9ff",co:"Axial Partners",role:"Asset Management Intern",when:"Aug – Oct 2025",tag:"Discretionary portfolios",
+  k:"SMA operations · pitchbooks · CEO AI briefing",
+  sum:"I worked on discretionary portfolio sales and operations: daily SMA reconciliations, fund performance numbers for sales, and research for the CEO and corporate development.",
+  kp:[["10+","pitchbooks and decks"],["2","strategy assessments"],["1","CEO forum briefing"]],
+  steps:[["Post-trade operations","I supported daily settlement, cash and trade reconciliations for separately managed accounts. I found mismatches against custodian and client statements and escalated them."],
+   ["Performance metrics","I updated return, Sharpe ratio, volatility, max drawdown, up/down capture and exposures in pitchbooks with Morningstar Direct and Bloomberg."],
+   ["Client material","I made 10+ pitchbooks and client decks for equities and fixed income, and collected DDQ data from 3 fund managers."],
+   ["CEO briefing on AI","I made a briefing deck on the AI landscape: US vs China, chip supply chains, tokenization, energy demand and ethics. The CEO presented it at an industry forum in Singapore."],
+   ["RM training","I built 2 strategy and fund assessments with the investment team, as a question set for relationship manager training."],
+   ["TAMP research","I researched the US turnkey asset management ecosystem and made fundraising material, with a gap analysis of the Asia DPM market."]],
+  tools:["Morningstar Direct","Bloomberg","Reconciliation","Research"]},
+ {id:"prive",c:"#7de3c0",co:"Privé Technologies",role:"Institutional Sales Intern",when:"Jun – Aug 2025",tag:"Wealth-tech",
+  k:"7 statement formats → 1 data model",
+  sum:"At a wealth-tech company I worked between product and sales: a data pipeline for client onboarding, and material for private bank clients.",
+  kp:[["7","bank statement formats mapped"],["6","client presentations"],["3","RFI / RFP responses"]],
+  steps:[["Data pipeline","I built a taxonomy-based Python pipeline that changes 7 private bank statement formats into one standard model for positions, transactions and portfolio analytics."],
+   ["KYC and onboarding research","I researched market standards and made a deck to support fintech solutions for KYC and client onboarding."],
+   ["Client coverage","I made 6 client presentations on go-to-market plans for insurance products (ILAS), SaaS for financial institutions, and UI/UX ideas."],
+   ["Business development","I wrote 3 RFI/RFP responses for private banks in Hong Kong and ASEAN: MVP scope, features, integrations and timelines."]],
+  tools:["Python","ETL","KYC","Pre-sales"]}
+];
+const projsEN=[
+ {id:"quant",c:"#6fd6ff",k:"Aug 2026 – now",t:"Cross-asset quant research platform",
+  p:"A market dashboard for prices, macro data, sentiment and trading signals. RAG-based NLP reads central bank statements, and back-tests find fixed income relative-value ideas.",
+  tools:["Python","RAG","LLM APIs","Back-testing"],
+  kp:[["RAG","central bank text"],["Rates","relative value"],["Live","risk tracking"]],
+  steps:[["Market dashboard","Tracks markets, macro indicators, sentiment and trading signals in one place."],["Central bank NLP","Uses retrieval-augmented generation to read central bank communication."],["Rates trade ideas","Yield curve models and back-tests find relative-value trades, with risk and performance tracking."]]},
+ {id:"pm",c:"#ff9474",k:"Aug 2026 – now",t:"AI investor portfolio analysis platform",
+  p:"A CRM and portfolio monitoring prototype with a US$6.6B+ family office. LLM extraction builds investor records, a rule-based engine ranks relationships, and a dashboard tracks IRR, TVPI and NAV.",
+  tools:["Python","FastAPI","LLM extraction","Rules engine"],
+  kp:[["$6.6B+","family office partner"],["IRR · TVPI","NAV tracking"],["FastAPI","prototype"]],
+  steps:[["System design","I lead the system and workflow design and own the data schema and end-to-end process flow."],["Relationship scoring","A rule-based score for LP relationship health, with weighted scorecards, decision trees and exclusion filters. New investors need little set-up."],["One investor record","Meeting notes, emails and websites become one record through keyword rules, categorical encoding and RFM logic."],["LLM extraction","LLMs pull sector interests and ticket size. An explainable ranking engine guides RM outreach on live deals."],["Post-investment dashboard","LP-level IRR, TVPI, NAV and trends, prototyped in Python/FastAPI, with filtered export."]]},
+ {id:"news",c:"#ffd36e",k:"Jun – Jul 2026",t:"Automated market news pipeline",
+  p:"Daily market newsletters come in through the Gmail API, go into SQLite, and become dashboards and an LLM-written daily brief.",
+  tools:["Python","Gmail API","SQLite","LLM"],
+  kp:[["Daily","scheduled run"],["SQLite","with de-duplication"],["LLM","market brief"]],
+  steps:[["Ingestion","Python reads daily market newsletters through the Gmail API."],["Storage","Data goes into SQLite with de-duplication."],["Output","Dashboards for equity indices, VIX and UST/CGB/JGB yield spreads, and an LLM summary of the day, on a schedule."]]},
+ {id:"poly",c:"#9aa9ff",k:"Apr – Jun 2026",t:"Prediction-market trading strategies",
+  p:"A rule-based strategy and a mid-frequency machine learning strategy on 5-minute BTC prediction-market odds.",
+  tools:["Python","Machine learning","Polymarket"],
+  kp:[["5-min","BTC odds"],["2","strategies"],["ML","+ filter rules"]],
+  steps:[["Rule-based strategy","Buys high-probability contracts when filter rules agree."],["Predictive strategy","A mid-frequency machine learning model on the same odds."]]},
+ {id:"churn",c:"#7de3c0",k:"Oct 2025",t:"Customer churn prediction",
+  p:"Logistic regression and decision tree models that predict churn for 7,000 customers from 20+ features.",
+  tools:["Python","scikit-learn","Classification"],
+  kp:[["7,000","customers"],["20+","features"],["2","models compared"]],
+  steps:[["Data","20+ behavioural and demographic features, both numeric and categorical."],["Models","Tuned logistic regression and decision tree models, then compared them."]]},
+ {id:"sp",c:"#ff8f8f",k:"Mar – Apr 2025",t:"S&P 500 portfolio optimisation",
+  p:"Clustering, a global minimum variance portfolio and CAPM to choose asset weights.",
+  note:"Back-test over 12 years: Sharpe 1.33, 147% up-capture vs QQQ, 29% annualised return. Not live trading.",
+  tools:["Python","Clustering","GMV","CAPM"],
+  kp:[["1.33","Sharpe ratio"],["147%","up-capture vs QQQ"],["29%","annualised return"]],
+  steps:[["Clustering","Groups stocks to spread risk across clusters."],["Optimisation","Global minimum variance weights and CAPM screens."],["Back-test","Over 12 years the portfolio had a Sharpe ratio of 1.33, 147% up-capture against QQQ, and 29% annualised return. These are back-test results, not a live track record."]]}
+];
+const skillsEN=[
+ {h:"Programming and data",l:["Python","SQL","SAS","R","MATLAB","Excel / VBA","FastAPI","SQLite"]},
+ {h:"Markets and risk platforms",l:["Bloomberg Terminal","Morningstar Direct","Refinitiv","FIS","Numerix","Microsoft Office"]},
+ {h:"Methods",l:["Derivatives pricing","Monte Carlo","Yield curve bootstrapping","VaR / stress testing","LGD / EAD","Factor models","Machine learning","LLM APIs","RAG"]}
+];
+const eduEN='<div class="sk rv"><small>Education</small><h3>HKUST · BSc Risk Management and Business Intelligence</h3><p>Minor in Actuarial Mathematics · Grade 2:1 · graduating January 2028</p></div><div class="sk rv"><small>Exchange</small><h3>Yonsei University, Seoul</h3><p>Big Data Analysis · winter 2025–2026</p></div>';
+const awardsEN=[["Second Prize","Hong Kong Mathematics Olympiad (HKMO)","Competition maths: the first puzzles I loved.","#ffd36e"],["Participant · 2025","Bloomberg Trading Challenge","Trading competition run on the Bloomberg Terminal.","#6fd6ff"],["Participant · 2025","Oliver Wyman Impact","Strategy case competition by Oliver Wyman.","#9aa9ff"]];
+const peaksEN=[["Lion Rock","Hong Kong",495],["Baegundae","Seoul, Korea",836],["Mt. Fuji","Japan",3776],["Kinabalu","Sabah, Malaysia",4095]];
+const dramaEN=[["3","public drama productions organised"],["1","orientation camp"],["4","drama workshops"],["$","managed the budget for every event and reported the society's financials"],["40%+","growth in the society budget"]];
+const beyondEN=[["Mentoring","Peer Mentor","Engineering and Business School peer mentor at HKUST."],["Design","Garment design","I design clothes for fun: a puzzle of shape, fabric and fit."],["Sport","Basketball and skiing","Team sport in term time, snow in winter."]];
+const ZH={
+ cases:{
+  ey:{role:"量化估值及市場風險實習生",when:"2026年6月 – 現在",tag:"量化風險",k:"場外衍生工具定價庫 · 模型驗證 · FRTB",
+   sum:"我在量化風險團隊工作：為場外衍生工具編寫定價程式、驗證客戶的市場風險模型，並研究新的定價及風險方法。",
+   kp:["定價庫中的類別","模型驗證中的合約","監管知識簡報"],
+   steps:[["場外衍生工具定價庫","我與團隊共同開發一個物件導向的 Python 定價庫，涵蓋外匯、股票及利率衍生工具：掉期、總回報掉期、遠期及期權。我編寫了 6 個類別，例如孳息曲線拔靴法、股息率模型及日曆。此定價庫供內部定價及授權予客戶使用。"],
+    ["市場風險模型驗證","我用 Excel/VBA 為一家證券客戶重建風險指標，涵蓋 400 多份定息衍生工具合約，並與客戶的內部方法對比。"],
+    ["端到端測試案例","我為 FICC 定價及工具設計測試案例，例如期貨基差、便利收益、債券孳息拔靴及交易估值，使用 Python 及 Excel/Numerix。結果用於模型驗證報告及客戶會議。"],
+    ["監管研究","我研究金管局及證監會有關市場風險及交易對手信用風險壓力測試、FRTB、希臘值及風險監控的要求，並製作 3 份知識分享簡報供銀行及證券客戶使用。"],
+    ["以蒙地卡羅為美式期權定價","我研究最小二乘蒙地卡羅方法，並用 Python 編寫路徑生成器、回歸器及收益函數，支援內部定價及收益驗證。"],
+    ["新股的股票因子風險","我研究 Barra 式因子模型在新上市股票的應用：由描述變量構建因子、風格因子暴露（規模、價值、槓桿、增長），以及沒有歷史價格股票的估值風險。"]]},
+  hsbc:{role:"批發分析實習生",when:"2026年1月 – 5月",tag:"信用風險",k:"4,000萬+ 現金流 · 10億+ 記錄對賬 · 運行時間 −80%",
+   sum:"我在批發信用風險分析團隊工作，處理支持信用風險數字的數據：違約記錄、損失數據、評級模型輸入，以及一次大型數據庫遷移。",
+   kp:["已驗證的現金流記錄","完成對賬的記錄","運行時間減少"],
+   steps:[["LGD 及 EAD 數據","我用 SQL 及 SAS 整理並驗證超過 4,000 萬條客戶現金流記錄，計算違約餘額、違約損失率 (LGD) 及違約風險敞口 (EAD)，用於集團信用風險報告。"],
+    ["違約及損失分析","我分析橫跨 17 個地區的企業組合違約及損失數據，找出亞太區信用風險敞口的驅動因素。"],
+    ["評級模型準確度","我用 SAS 驗證交易對手數據，與全球團隊核對違約記錄及現金流，並修正主違約名單的輸入，令評級模型準確度達 99%。"],
+    ["更快的流程","我把一個信用模型評估流程由逐行處理改為向量化 Python 陣列運算，運行時間減少約 80%。"],
+    ["自動化","我開發了 8 個 Python 自動化程式並更新工作指引，處理時間減少 23%，轉換準確度達 100%。"],
+    ["SAS 至 Altair 遷移","我負責遷移期間的數據完整性檢查，以分層抽樣及分段比較核對超過 10 億條歷史記錄，並撰寫含根本原因分析的差異報告。"],
+    ["違約個案報告","我每兩個月為全球風險會議撰寫亞太區企業違約個案摘要。"]]},
+  axial:{role:"資產管理實習生",when:"2025年8月 – 10月",tag:"全權委託組合",k:"SMA 營運 · 推介材料 · CEO AI 簡報",
+   sum:"我參與全權委託組合的銷售及營運：每日 SMA 對賬、為銷售更新基金表現數據，以及為行政總裁及企業發展做研究。",
+   kp:["推介材料及簡報","策略評估","CEO 論壇簡報"],
+   steps:[["交易後營運","我協助獨立管理賬戶的每日結算、現金及交易對賬，找出與託管人及客戶結單不符之處並上報。"],
+    ["表現指標","我用 Morningstar Direct 及 Bloomberg 在推介材料中更新回報、夏普比率、波幅、最大回撤、上行/下行捕獲率及持倉暴露。"],
+    ["客戶材料","我為股票及定息產品製作 10 多份推介材料及客戶簡報，並從 3 家基金經理的 DDQ 收集數據。"],
+    ["CEO AI 簡報","我製作一份關於 AI 格局的簡報：中美比較、晶片供應鏈、代幣化、能源需求及倫理。行政總裁在新加坡一個業界論壇上發表。"],
+    ["客戶經理培訓","我與投資團隊建立 2 份策略及基金評估，作為客戶經理培訓的問題集。"],
+    ["TAMP 研究","我研究美國統包資產管理平台生態，並製作集資材料，包括亞洲全權委託市場的差距分析。"]]},
+  prive:{role:"機構銷售實習生",when:"2025年6月 – 8月",tag:"財富科技",k:"7 種結單格式 → 1 個數據模型",
+   sum:"我在一家財富科技公司連接產品與銷售：為客戶開戶建立數據流程，並為私人銀行客戶製作材料。",
+   kp:["銀行結單格式","客戶簡報","RFI / RFP 回覆"],
+   steps:[["數據流程","我開發一個以分類法為基礎的 Python 流程，把 7 種私人銀行結單格式轉為一個標準模型，涵蓋持倉、交易及組合分析。"],
+    ["KYC 及開戶研究","我研究市場標準，並製作簡報支援 KYC 及客戶開戶的金融科技方案。"],
+    ["客戶覆蓋","我製作 6 份客戶簡報，介紹保險產品 (ILAS)、金融機構 SaaS 及 UI/UX 構思的市場策略。"],
+    ["業務拓展","我為香港及東盟私人銀行撰寫 3 份 RFI/RFP 回覆：MVP 範圍、功能、整合及時間表。"]]}
+ },
+ projs:{
+  quant:{k:"2026年8月 – 現在",t:"跨資產量化研究平台",p:"一個追蹤價格、宏觀數據、市場情緒及交易訊號的儀表板。以 RAG 為基礎的 NLP 分析央行聲明，並以回測尋找定息相對價值機會。",
+   kpv:["RAG","利率","實時"],kp:["央行文本","相對價值","風險追蹤"],
+   steps:[["市場儀表板","在同一處追蹤市場、宏觀指標、情緒及交易訊號。"],["央行 NLP","用檢索增強生成 (RAG) 解讀央行溝通。"],["利率交易構思","以孳息曲線模型及回測尋找相對價值交易，並追蹤風險及表現。"]]},
+  pm:{k:"2026年8月 – 現在",t:"AI 投資者組合分析平台",p:"與一家管理逾 66 億美元的家族辦公室合作的 CRM 及組合監察原型。LLM 擷取資料建立投資者記錄，規則引擎為關係排名，儀表板追蹤 IRR、TVPI 及 NAV。",
+   kp:["家族辦公室夥伴","NAV 追蹤","原型"],
+   steps:[["系統設計","我主導系統及工作流程設計，負責數據架構及端到端流程。"],["關係評分","以加權計分卡、決策樹及排除篩選為 LP 關係健康度評分，新投資者只需少量設定。"],["統一投資者記錄","會議記錄、電郵及網站資料透過關鍵詞規則、類別編碼及 RFM 邏輯整合為一個記錄。"],["LLM 擷取","LLM 擷取行業興趣及投資金額，可解釋的排名引擎指導客戶經理跟進進行中的交易。"],["投後儀表板","LP 層面的 IRR、TVPI、NAV 及趨勢，以 Python/FastAPI 製作原型，可篩選匯出。"]]},
+  news:{k:"2026年6月 – 7月",t:"自動化市場新聞流程",p:"每日市場通訊經 Gmail API 匯入、存入 SQLite，再變成儀表板及由 LLM 撰寫的每日簡報。",
+   kpv:["每日","SQLite","LLM"],kp:["定時運行","去除重複","市場簡報"],
+   steps:[["匯入","Python 透過 Gmail API 讀取每日市場通訊。"],["儲存","數據存入 SQLite 並去除重複。"],["輸出","股票指數、VIX 及美中日國債孳息差的儀表板，以及按時生成的 LLM 每日摘要。"]]},
+  poly:{k:"2026年4月 – 6月",t:"預測市場交易策略",p:"針對 5 分鐘 BTC 預測市場賠率的規則策略及中頻機器學習策略。",
+   kpv:["5分鐘","2","ML"],kp:["BTC 賠率","策略","+ 篩選規則"],
+   steps:[["規則策略","當篩選規則一致時買入高概率合約。"],["預測策略","以同一賠率建立中頻機器學習模型。"]]},
+  churn:{k:"2025年10月",t:"客戶流失預測",p:"以邏輯回歸及決策樹模型，用 20 多個特徵預測 7,000 名客戶的流失。",
+   kp:["客戶","特徵","模型比較"],
+   steps:[["數據","20 多個行為及人口特徵，包括數值及類別數據。"],["模型","調校邏輯回歸及決策樹模型並作比較。"]]},
+  sp:{k:"2025年3月 – 4月",t:"標普 500 投資組合優化",p:"以聚類、全球最小方差組合及 CAPM 決定資產權重。",
+   note:"12 年回測：夏普比率 1.33，相對 QQQ 上行捕獲率 147%，年化回報 29%。並非實盤交易。",
+   kp:["夏普比率","相對 QQQ 上行捕獲率","年化回報"],
+   steps:[["聚類","把股票分組，分散各組風險。"],["優化","全球最小方差權重及 CAPM 篩選。"],["回測","12 年間組合夏普比率 1.33、相對 QQQ 上行捕獲率 147%、年化回報 29%。以上為回測結果，並非實盤紀錄。"]]}
+ },
+ skillsH:["程式及數據","市場及風險平台","方法"],
+ methods:["衍生工具定價","蒙地卡羅","孳息曲線拔靴","VaR / 壓力測試","LGD / EAD","因子模型","機器學習","LLM APIs","RAG"],
+ edu:'<div class="sk rv"><small>學歷</small><h3>香港科技大學 · 風險管理及商業智能理學士</h3><p>副修精算數學 · 二級一等榮譽 · 2028年1月畢業</p></div><div class="sk rv"><small>交換</small><h3>延世大學，首爾</h3><p>大數據分析 · 2025–2026 冬季</p></div>',
+ awards:[["二等獎","香港數學奧林匹克 (HKMO)","競賽數學：我最早愛上的謎題。"],["參賽 · 2025","Bloomberg Trading Challenge","以 Bloomberg 終端機進行的交易比賽。"],["參賽 · 2025","Oliver Wyman Impact","Oliver Wyman 舉辦的策略案例比賽。"]],
+ peaks:[["獅子山","香港"],["白雲台","韓國首爾"],["富士山","日本"],["京那巴魯山","馬來西亞沙巴"]],
+ drama:["場公開戲劇演出","個迎新營","個戲劇工作坊","管理所有活動預算並匯報學會財務","學會預算增長"],
+ beyond:[["導師","朋輩導師","香港科技大學工學院及商學院朋輩導師。"],["設計","服裝設計","我喜歡設計衣服：形狀、布料與剪裁的謎題。"],["運動","籃球及滑雪","學期間打籃球，冬天去滑雪。"]],
+ focus:[["前線部署工程","與用家並肩，找出真正問題，交付解決方案。","每張客戶枱都是一道新謎題。我喜歡了解交易員及風險團隊實際如何工作，然後打造真正合用的工具，而不是只在規格書上好看的工具。"],
+  ["數據","數據流程、對賬，以及值得信賴的數據。","每個宏觀故事都由一堆雜亂的數據開始。我享受把十億行數據對齊的偵探工作，之後才讓任何人用它畫圖。"],
+  ["環球市場","利率、外匯、股票，以及推動它們的宏觀因素。","宏觀是最大的謎題：增長、通脹、政策與資金流同時變動。我閱讀央行聲明，嘗試猜出下一塊拼圖。"],
+  ["衍生工具","掉期、期權、遠期，以及背後的希臘值。","衍生工具是一道有價格的謎題。把收益拆開，就能為它估值、對沖及解釋，這種感覺永不過時。"],
+  ["銀行","銀行如何放貸、融資及匯報。","銀行是宏觀與實體經濟相遇的地方。一次利率變動會變成信貸損失或資金缺口，我想由頭到尾理解這條鏈。"],
+  ["風險","VaR、信貸損失及壓力測試，用數字說話。","風險就是為「如果我錯了怎麼辦？」加上一個數字。壓力測試是一個帶有損益的宏觀情景，正好結合我兩個興趣。"]],
+ lines:["用蒙地卡羅為美式期權定價","在數據遷移後對賬十億多條記錄","用 RAG 解讀央行聲明","用規則為投資者關係排名"],
+ ui:{why:"為何在乎",open:"查看詳情",overview:"概覽",did:"我做了什麼",tools:"工具",prev:"上一個",next:"下一個",exp:"經歷",proj:"項目",hk:"香港",rail:["開始","關於","經歷","項目","技能","聯絡"],copied:"已複製"}
+};
+const UI_EN={why:"Why I care",open:"Open case study",overview:"Overview",did:"What I did",tools:"Tools",prev:"Previous",next:"Next",exp:"Experience",proj:"Project",hk:"Hong Kong",rail:["Start","About","Experience","Projects","Skills","Contact"],copied:"Copied"};
+const STATIC_ZH={
+ n1:"關於",n2:"經歷",n3:"項目",n4:"技能",n5:"聯絡",hc:"聯絡我",lg:"市場 · 衍生工具 · 風險 · 數據",
+ chip:"香港 · 環球市場 · 衍生工具 · 銀行 · 風險 · 科技",
+ sub:"香港科技大學風險管理學生，副修精算數學。我專注量化風險：為衍生工具定價、驗證模型，並為金融團隊開發 Python 及 AI 工具。",
+ see:"查看作品",m1:"學業",m1v:"港科大 RMBI · 副修精算數學",m2:"專注",m2v:"宏觀 · 衍生工具 · 數據",m3:"交換",m3v:"延世大學，首爾",scr:"向下捲動",
+ s1:"關於",ah:"我喜歡<em>解謎。</em>",
+ ap1:"一個與客戶數字不符的價格。一次數據庫遷移後必須對上的十億條記錄。一個還差一個回歸器的蒙地卡羅模型。對我來說，這些都是謎題，我會一直做到每塊拼圖都放對為止。",
+ ap2:"這個習慣帶我由金融科技數據工作，走到資產管理，再到環球銀行的信用風險分析，現在是量化風險及衍生工具估值。工作以外，我用 Python、LLM 及 RAG 開發研究工具，也會規劃登山路線，那是另一種謎題。",
+ st1:"份金融實習",st2:"數據遷移中對賬的歷史記錄",st3:"模型驗證中的衍生工具合約",st4:"向量化信用流程後減少的運行時間",
+ care:"我在乎的事",s2:"經歷",s2h:"點擊職位查看詳情",eh:"四份工作，<em>同一方向。</em>",s3:"項目",ph:"我做過的<em>作品。</em>",s4:"技能",kh:"我的<em>工具箱。</em>",s5:"工作以外",
+ mt:"登山",mth:"我登過的山峰",mtp:"海拔高度。",dt:"香港科技大學戲劇學會",dth:"財務秘書 · 2024–2025",dtp:"我負責一個活躍學會的財務。",
+ s6:"聯絡",ch:"一起聊<em>市場。</em>",em:"電郵",ft:"香港 · 為 GitHub Pages 而建"
+};
+
+let lang='en',cases,projs,skills,edu,awards,peaks,drama,beyond,focus,lines,all,U=UI_EN;
+const LINES_EN=["pricing American options with Monte Carlo","reconciling 1B+ records after a migration","reading central banks with RAG","ranking investor relationships with rules"];
+const loc=()=>{const z=lang==='zh';U=z?Object.assign({},UI_EN,ZH.ui):UI_EN;
+ cases=casesEN.map(c=>{if(!z)return c;const o=ZH.cases[c.id];return Object.assign({},c,o,{kp:c.kp.map((k,i)=>[k[0],o.kp[i]])})});
+ projs=projsEN.map(p=>{if(!z)return p;const o=ZH.projs[p.id];return Object.assign({},p,o,{kp:p.kp.map((k,i)=>[o.kpv?o.kpv[i]:k[0],o.kp[i]])})});
+ skills=skillsEN.map((s,i)=>z?{h:ZH.skillsH[i],l:i===2?ZH.methods:s.l}:s);
+ edu=z?ZH.edu:eduEN;
+ awards=awardsEN.map((a,i)=>z?[ZH.awards[i][0],ZH.awards[i][1],ZH.awards[i][2],a[3]]:a);
+ peaks=peaksEN.map((k,i)=>z?[ZH.peaks[i][0],ZH.peaks[i][1],k[2]]:k);
+ drama=dramaEN.map((d,i)=>z?[d[0],ZH.drama[i]]:d);
+ beyond=z?ZH.beyond:beyondEN;
+ focus=focusEN.map((f,i)=>z?[ZH.focus[i][0],f[1],ZH.focus[i][1],ZH.focus[i][2],f[4]]:f);
+ lines=z?ZH.lines:LINES_EN;
+ all=cases.map(c=>({...c,kind:"exp"})).concat(projs.map(p=>({...p,co:U.proj,role:p.t,when:p.k,sum:p.p,kind:"proj"})))};
+
+const focusEN=[
+ ["Forward-deployed engineering","#7de3c0","Sit with users, find the real problem, ship the fix.","Every client desk is a new puzzle. I like to learn how traders and risk teams really work, then build the tool that fits, not the tool that looked good in a spec.",'<path class="an" d="M8 40 V30 a10 10 0 0 1 20 0 V40" fill="none" stroke="currentColor" stroke-width="2.5"/><circle class="an" cx="18" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="an" d="M44 24 H58 M52 18 L58 24 L52 30 M68 10 L62 38 M76 14 L68 24 L76 34 M88 14 L96 24 L88 34" fill="none" stroke="currentColor" stroke-width="2.5"/>'],
+ ["Data","#6fd6ff","Pipelines, reconciliation, and data you can trust.","Every macro story starts as a messy dataset. I enjoy the detective work of making a billion rows agree before anyone draws a chart from them.",'<ellipse class="an" cx="22" cy="9" rx="16" ry="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="an" d="M6 9 V37 a16 5 0 0 0 32 0 V9 M6 23 a16 5 0 0 0 32 0" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="an" d="M50 40 V28 M62 40 V18 M74 40 V24 M86 40 V8 M98 40 V14" fill="none" stroke="currentColor" stroke-width="5"/>'],
+ ["Global markets","#9aa9ff","Rates, FX, equities and the macro that moves them.","Macro is the biggest puzzle there is: growth, inflation, policy and flows all move at once. I read central bank statements to guess the next piece.",'<circle class="an" cx="22" cy="23" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="an" d="M4 23 H40 M22 5 C12 15 12 31 22 41 M22 5 C32 15 32 31 22 41" fill="none" stroke="currentColor" stroke-width="2"/><path class="an" d="M50 34 L62 26 L72 30 L84 14 L98 8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="98" cy="8" r="3" fill="currentColor"/>'],
+ ["Derivatives","#ffd36e","Swaps, options and forwards, and the Greeks behind them.","A derivative is a puzzle with a price. Break the payoff into parts and you can value it, hedge it and explain it, and that feeling never gets old.",'<path class="an" d="M2 40 C30 40 40 40 50 30 S70 6 98 4" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="an" d="M2 40 L50 40 L98 2" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="4 4"/>'],
+ ["Banking","#ff8f8f","How banks lend, fund themselves and report.","Banks are where macro meets the real economy. A rate move becomes a credit loss or a funding gap, and I want to understand that chain from end to end.",'<path class="an" d="M10 18 L50 4 L90 18 M14 22 V38 M32 22 V38 M50 22 V38 M68 22 V38 M86 22 V38 M6 42 H94" fill="none" stroke="currentColor" stroke-width="2.5"/>'],
+ ["Risk","#ff9474","VaR, credit loss and stress tests, in numbers.","Risk is the question “what if I am wrong?” with a number on it. A stress test is a macro scenario with a P&L, which is my two interests in one.",'<path class="an" d="M2 42 C20 42 30 6 50 6 S80 42 98 42" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M74 42 C82 40 90 42 98 42 L98 44 L74 44Z" fill="currentColor" fill-opacity=".5"/><line x1="74" y1="10" x2="74" y2="44" stroke="currentColor" stroke-dasharray="3 3"/>']
+];
+// render
+const L=(d,w,o)=>'<path class="an" pathLength="1" d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(w||2.5)+'"'+(o?' stroke-opacity="'+o+'"':'')+' stroke-linecap="round" stroke-linejoin="round"/>';
+const T=(x,y,s,a)=>'<text class="fd" x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+'>'+s+'</text>';
+const ART={
+ quant:[0,1,2,3].map(i=>'<line x1="40" x2="380" y1="'+(30+i*28)+'" y2="'+(30+i*28)+'" stroke="#3a5a86" stroke-opacity=".5" stroke-dasharray="2 5"/>').join('')+
+  L('M40 110 C90 95 130 70 200 60 S320 46 380 42')+L('M40 122 C100 116 150 98 200 92 S320 80 380 76',2,.55)+L('M40 128 C100 126 160 122 220 118 S320 112 380 110',2,.3)+
+  '<line class="fd" x1="260" x2="260" y1="54" y2="86" stroke="#ff9474" stroke-width="2" stroke-dasharray="3 3"/><circle class="fd" cx="260" cy="54" r="5" fill="#ff9474"/><circle class="fd" cx="260" cy="86" r="5" fill="none" stroke="#ff9474" stroke-width="2"/>'+
+  T(268,74,'RV spread')+T(40,142,'2Y')+T(150,142,'5Y')+T(260,142,'10Y')+T(380,142,'30Y','end')+T(44,22,'rates curves · back-test'),
+ pm:(()=>{const n=[[90,40,9],[60,100,7],[150,118,8],[170,30,6],[40,60,5],[130,75,0]];let s='';n.slice(0,5).forEach(q=>{s+=L('M130 75 L'+q[0]+' '+q[1],1.5,.5)+'<circle class="fd" cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" fill="currentColor" fill-opacity=".35" stroke="currentColor"/>'});
+  s+='<circle cx="130" cy="75" r="14" fill="currentColor"/><text x="130" y="79" text-anchor="middle" style="fill:#0b1a30;font-weight:600">RM</text>';
+  [["LP A",150],["LP B",118],["LP C",92],["LP D",64]].forEach((r,i)=>{const y=34+i*26;s+=T(232,y+4,r[0])+'<rect x="272" y="'+(y-7)+'" width="100" height="12" rx="3" fill="#ffffff" fill-opacity=".06"/>'+L('M272 '+(y-1)+' H'+(272+r[1]*.66),12,1-i*.18)});
+  return s+T(232,14,'relationship score')})(),
+ news:'<rect class="fd" x="24" y="52" width="64" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/>'+L('M24 56 L56 80 L88 56',2.5)+
+  L('M100 74 H140',2,.6)+'<path class="fd" d="M134 68 L142 74 L134 80" fill="none" stroke="currentColor" stroke-width="2"/>'+
+  '<ellipse class="fd" cx="180" cy="54" rx="26" ry="8" fill="none" stroke="currentColor" stroke-width="2.5"/>'+L('M154 54 V94 A26 8 0 0 0 206 94 V54 M154 74 A26 8 0 0 0 206 74',2.5)+
+  L('M218 74 H254',2,.6)+'<path class="fd" d="M248 68 L256 74 L248 80" fill="none" stroke="currentColor" stroke-width="2"/>'+
+  '<rect class="fd" x="266" y="38" width="112" height="72" rx="8" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".5"/>'+L('M276 92 L296 80 L312 86 L332 62 L350 70 L368 50',2.5)+L('M276 102 H340',3,.35)+
+  T(56,120,'Gmail API','middle')+T(180,120,'SQLite','middle')+T(322,128,'LLM brief','middle'),
+ poly:(()=>{let d='',m='';const v=[.84,.88,.86,.91,.93,.9,.95,.92,.96,.94,.97,.93,.95,.98];v.forEach((q,i)=>{const x=40+i*26,y=130-q*110+80;d+=(i?'L':'M')+x+' '+y.toFixed(1);if(q>.92)m+='<path class="fd" d="M'+(x-5)+' '+(y-10)+' L'+(x+5)+' '+(y-10)+' L'+x+' '+(y-3)+'Z" fill="#7de3c0"/>'});
+  const ty=(130-.92*110+80).toFixed(1);return '<line x1="40" x2="380" y1="'+ty+'" y2="'+ty+'" stroke="#ff9474" stroke-dasharray="4 4"/>'+T(380,ty-6,'filter 0.92','end')+L(d,2.5)+m+T(40,140,'5-min BTC contract odds')})(),
+ churn:'<rect class="fd" x="160" y="12" width="80" height="26" rx="6" fill="currentColor" fill-opacity=".25" stroke="currentColor"/>'+T(200,29,'tenure','middle')+
+  L('M200 38 V50 H100 V62 M200 50 H300 V62',2)+
+  '<rect class="fd" x="60" y="62" width="80" height="26" rx="6" fill="none" stroke="currentColor"/>'+T(100,79,'charges','middle')+'<rect class="fd" x="260" y="62" width="80" height="26" rx="6" fill="none" stroke="currentColor"/>'+T(300,79,'contract','middle')+
+  L('M100 88 V100 H55 V112 M100 100 H145 V112 M300 100 H255 V112 M300 88 V100 H345 V112',2,.7)+
+  [[55,'stay',0],[145,'churn',1],[255,'churn',1],[345,'stay',0]].map(q=>'<rect class="fd" x="'+(q[0]-32)+'" y="112" width="64" height="24" rx="12" fill="'+(q[2]?'#ff8f8f':'#7de3c0')+'" fill-opacity=".85"/><text class="fd" x="'+q[0]+'" y="128" text-anchor="middle" style="fill:#0b1a30;font-weight:600">'+q[1]+'</text>').join(''),
+ sp:(()=>{let s='';const r=n=>{let x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};for(let i=0;i<40;i++){const vx=r(i)*0.8+.2,x=60+vx*300,yb=120-Math.sqrt(vx)*90,y=yb+r(i+99)*50;s+='<circle class="fd" cx="'+x.toFixed(1)+'" cy="'+Math.min(138,y).toFixed(1)+'" r="2.6" fill="currentColor" fill-opacity=".45"/>'}
+  return s+L('M70 118 C80 70 120 46 200 34 S330 22 380 20',2.5)+L('M40 128 L300 22',1.5,.5)+'<circle class="fd" cx="196" cy="35" r="7" fill="#ffd36e"/>'+T(206,54,'max Sharpe 1.33')+'<circle class="fd" cx="72" cy="112" r="5" fill="none" stroke="#ffffff" stroke-width="2"/>'+T(82,130,'GMV')+T(380,142,'risk →','end')+T(44,16,'return ↑')})()
+};
+
+function renderAll(){loc();document.documentElement.lang=lang==='zh'?'zh-Hant-HK':'en';
+$('#fx').innerHTML=focus.map(f=>'<div class="fi" style="--c:'+f[1]+'"><svg viewBox="0 0 100 46" aria-hidden="true">'+f[4]+'</svg><h3>'+esc(f[0])+'</h3><p>'+esc(f[2])+'</p><div class="why"><b>'+esc(U.why)+'</b>'+esc(f[3])+'</div></div>').join('');
+$('#xl').innerHTML=cases.map((x,i)=>'<button class="xr rv" style="--c:'+x.c+'" data-id="'+x.id+'"><span class="n">0'+(i+1)+'</span><span class="d">'+esc(x.when)+'<br><span>'+esc(x.tag)+'</span></span><div><div class="co">'+esc(x.co.toUpperCase())+'</div><h3>'+esc(x.role)+'</h3><div class="k">'+esc(x.k)+'</div></div><span class="go">'+arrow+'</span></button>').join('');
+$('#pg').innerHTML=projs.map((p,i)=>'<button class="pc rv'+(i>1?' sm':'')+'" style="--c:'+p.c+';color:inherit" data-id="'+p.id+'">'+(ART[p.id]?'<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+ART[p.id]+'</svg>':'')+'<span class="k">'+esc(p.k)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.p)+'</p>'+(p.note?'<p class="note">'+esc(p.note)+'</p>':'')+'<span style="margin-top:auto"></span>'+'<div class="tags">'+p.tools.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div><span class="more">'+esc(U.open)+'</span></button>').join('');
+$('#sg').innerHTML=skills.map(s=>'<div class="sk rv"><h3>'+esc(s.h)+'</h3><div class="tags">'+s.l.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>').join('')+'';
+$('#edu').innerHTML=edu;
+$('#aw').innerHTML=awards.map(a=>'<div class="sk rv" style="--c:'+a[3]+'"><b>'+esc(a[0])+'</b><h3>'+esc(a[1])+'</h3><p style="margin:0;color:#cbd8ea">'+esc(a[2])+'</p></div>').join('');
+$('#pk').innerHTML=peaks.map(k=>'<div><b>'+k[2].toLocaleString('en-US')+' m</b><i style="--h:'+(k[2]/4200*82+8).toFixed(1)+'%"></i></div>').join('');
+$('#pkl').innerHTML=peaks.map(k=>'<div><strong>'+esc(k[0])+'</strong><span>'+esc(k[1])+'</span></div>').join('');
+$('#dr').innerHTML=drama.map(d=>'<li><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></li>').join('');
+$('#bgx').innerHTML=beyond.map(b=>'<div class="bc rv"><b>'+esc(b[0])+'</b><h3>'+esc(b[1])+'</h3><p>'+esc(b[2])+'</p></div>').join('');
+if(window.__en===undefined){window.__en={};document.querySelectorAll('[data-i]').forEach(e=>{__en[e.dataset.i]=e.innerHTML})}
+document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;e.innerHTML=lang==='zh'&&STATIC_ZH[k]?STATIC_ZH[k]:__en[k]});
+document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang?'true':'false'));
+document.querySelectorAll('#rail a span').forEach((s,i)=>s.textContent=U.rail[i]);}
+try{if(localStorage.getItem('lang')==='zh')lang='zh'}catch(e){}
+renderAll();
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{if(lang===b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem('lang',lang)}catch(e){}renderAll();document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));onScroll();if(pn.classList.contains('on'))route()}));
+
+// typewriter
+const tw=$('#tw');
+if(reduce){tw.textContent=lines[0]}else{let li=0,ci=0,del=false;const tick=()=>{li%=lines.length;const L=lines[li];if(ci>L.length)ci=L.length;tw.textContent=L.slice(0,ci);let t=del?28:55;if(!del&&ci===L.length){del=true;t=1600}else if(del&&ci===0){del=false;li=(li+1)%lines.length;t=300}ci+=del?-1:1;if(ci<0)ci=0;setTimeout(tick,t)};setTimeout(tick,900)}
+
+// reveal + count up
+const count=el=>{const n=+el.dataset.n,s=el.dataset.s||'',t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400),e=1-(1-k)**3;el.textContent=Math.round(n*e)+s;if(k<1)requestAnimationFrame(f)};reduce?el.textContent=n+s:requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(count);io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.parentElement.children.length>2?(Array.prototype.indexOf.call(el.parentElement.children,el)%4)*90:0)+'ms';io.observe(el)});
+
+// header, progress, rail, nav
+const secs=['top','about','experience','projects','skills','contact'].map(id=>document.getElementById(id));
+const rail=$('#rail');
+secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML='<span>'+U.rail[i]+'</span>';rail.appendChild(a)});
+const dots=[...rail.querySelectorAll('a')],links=[...document.querySelectorAll('#nav a')];
+const onScroll=()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
+ $('#prog').style.transform='scaleX('+p+')';$('#hd').classList.toggle('s',scrollY>30);
+ const rh=rail.clientHeight;$('#rf').style.height=(p*rh)+'px';
+ let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+ dots.forEach((d,i)=>{d.style.top=(i/(dots.length-1)*rh-5)+'px';d.classList.toggle('on',i<=cur)});
+ links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+secs[cur].id))};
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+
+// cursor glow + card spotlight/tilt
+addEventListener('pointermove',e=>{document.body.style.setProperty('--mx',e.clientX+'px');document.body.style.setProperty('--my',e.clientY+'px')},{passive:true});
+$('#glow').style.cssText='';
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.pc');document.querySelectorAll('.pc[style*=perspective]').forEach(o=>{if(o!==c)o.style.transform=''});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--x',x*100+'%');c.style.setProperty('--y',y*100+'%');if(!reduce)c.style.transform='perspective(900px) rotateY('+((x-.5)*6)+'deg) rotateX('+((.5-y)*6)+'deg)'},{passive:true});
+
+
+// wave canvas
+const cv=$('#wave'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,mx=.5,my=.5,t=0;
+const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+const cro=new ResizeObserver(size);cro.observe(cv);
+document.querySelector('.hero').addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
+let heroOn=true;new IntersectionObserver(e=>{heroOn=e[0].isIntersecting}).observe(cv);
+const frame=()=>{if(heroOn&&W){ctx.clearRect(0,0,W,H);const cols=Math.min(90,Math.floor(W/14)),rows=34;
+ for(let j=0;j<rows;j++){const z=j/rows,per=.35+z*.9,yb=H*.42+z*H*.62;ctx.beginPath();
+  for(let i=0;i<=cols;i++){const u=i/cols,x=W*.5+(u-.5)*W*1.5*per;
+   const y=yb+Math.sin(u*6+t+j*.25)*22*per+Math.cos(u*3.2-t*.7+j*.18)*30*per-Math.exp(-(((u-mx)**2)*18+((z-(my-.3))**2)*10))*70*per;
+   const a=.14+z*.75;ctx.fillStyle='rgba('+(111+z*40|0)+','+(190+z*24|0)+',255,'+a+')';ctx.fillRect(x,y,1.2+z*1.6,1.2+z*1.6);
+   i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.strokeStyle='rgba(111,214,255,'+(.03+z*.12)+')';ctx.lineWidth=1;ctx.stroke()}
+ t+=.012}
+ if(!reduce)requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+
+// case panel with hash routing
+const pn=$('#pn'),ov=$('#ov');let lastFocus=null;
+const render=x=>{const i=all.indexOf(x),pv=all[(i-1+all.length)%all.length],nx=all[(i+1)%all.length];
+ pn.style.setProperty('--c',x.c);
+ pn.innerHTML='<div class="pbar"><span>'+esc(x.kind==='exp'?U.exp:U.proj)+' / '+String(i+1).padStart(2,'0')+'</span><div><button class="ib" data-go="'+pv.id+'" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" data-go="'+nx.id+'" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button><button class="ib" id="cls" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>'+
+ (ART[x.id]?'<div class="pc-h" style="padding-bottom:0"><svg class="art" viewBox="0 0 400 150" style="display:block;width:100%;height:170px;color:'+x.c+'" aria-hidden="true">'+ART[x.id]+'</svg></div>':'')+'<div class="pc-h"><div class="co">'+esc(x.co)+'</div><h2>'+esc(x.role)+'</h2><div class="when">'+esc(x.when)+(x.kind==='exp'?' · '+U.hk:'')+'</div>'+
+ '<div class="kp">'+x.kp.map(k=>'<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>').join('')+'</div></div>'+
+ '<div class="pb"><h4>'+esc(U.overview)+'</h4><p>'+esc(x.sum)+'</p><h4>'+esc(U.did)+'</h4><div class="steps">'+x.steps.map((s,j)=>'<div><i>'+(j+1)+'</i><span><strong>'+esc(s[0])+'</strong><p>'+esc(s[1])+'</p></span></div>').join('')+'</div>'+
+ '<h4>'+esc(U.tools)+'</h4><div class="tags">'+x.tools.map(t=>'<span style="color:'+x.c+';border-color:'+x.c+'55;background:'+x.c+'18">'+esc(t)+'</span>').join('')+'</div>'+
+ 
+ '<div class="pnav"><button data-go="'+pv.id+'"><small>'+esc(U.prev)+'</small>'+esc(pv.role)+'</button><button data-go="'+nx.id+'"><small>'+esc(U.next)+'</small>'+esc(nx.role)+'</button></div></div>';
+ pn.scrollTop=0};
+const open=id=>{const x=all.find(c=>c.id===id);if(!x)return close(true);if(!pn.classList.contains('on'))lastFocus=document.activeElement;render(x);pn.classList.add('on');ov.classList.add('on');document.body.classList.add('lock');setTimeout(()=>{const c=$('#cls');c&&c.focus()},50)};
+const close=quiet=>{pn.classList.remove('on');ov.classList.remove('on');document.body.classList.remove('lock');if(!quiet&&all.some(c=>'#'+c.id===location.hash))history.replaceState(null,'',location.pathname+location.search);lastFocus&&lastFocus.focus&&lastFocus.focus()};
+const go=id=>{if(location.hash==='#'+id)open(id);else location.hash=id};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id],[data-go]');if(b){e.preventDefault();go(b.dataset.id||b.dataset.go);return}if(e.target.closest('#cls')||e.target===ov)close()});
+addEventListener('keydown',e=>{if(!pn.classList.contains('on'))return;if(e.key==='Escape')close();const x=all.find(c=>'#'+c.id===location.hash);if(!x)return;const i=all.indexOf(x);if(e.key==='ArrowRight')go(all[(i+1)%all.length].id);if(e.key==='ArrowLeft')go(all[(i-1+all.length)%all.length].id)});
+const route=()=>{const id=location.hash.slice(1);if(all.some(c=>c.id===id))open(id);else if(pn.classList.contains('on'))close(true)};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
