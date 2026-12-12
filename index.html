@@ -141,6 +141,12 @@ html[lang^=zh] h1,html[lang^=zh] h2{letter-spacing:0}
 .rv.in .art .an,#pn .art .an{stroke-dashoffset:0}.rv.in .art .fd,#pn .art .fd{opacity:1}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .tags span{font:12px var(--mono);padding:5px 10px;border-radius:999px;background:rgba(111,214,255,.1);color:var(--cy);border:1px solid rgba(111,214,255,.2)}
+.plk{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.plk a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--c,var(--cy));color:var(--ink);font:500 13px var(--mono);background:color-mix(in srgb,var(--c,var(--cy)) 12%,transparent);transition:background .2s,transform .2s}
+.plk a:hover{background:color-mix(in srgb,var(--c,var(--cy)) 28%,transparent);transform:translateY(-2px)}
+.plk svg{width:16px;height:16px}
+.plk .dot{width:8px;height:8px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #7dffb0;animation:pulse 2s infinite}
+.pc{cursor:pointer}
 .more{margin-top:20px;font:13px var(--mono);color:var(--ink);display:flex;align-items:center;gap:8px}
 .more::after{content:"→";transition:transform .3s}.pc:hover .more::after{transform:translateX(6px)}
 /* skills */
@@ -394,6 +400,7 @@ const projsEN=[
  {id:"news",c:"#ffd36e",k:"Jun – Jul 2026",t:"Automated market news pipeline",
   p:"Daily market newsletters come in through the Gmail API, go into SQLite, and become dashboards and an LLM-written daily brief.",
   tools:["Python","Gmail API","SQLite","LLM"],
+  links:[["gh","https://github.com/zzhaol/BBG-news"],["live","https://zzhaol.github.io/BBG-news/#overview"]],
   kp:[["Daily","scheduled run"],["SQLite","with de-duplication"],["LLM","market brief"]],
   steps:[["Ingestion","Python reads daily market newsletters through the Gmail API."],["Storage","Data goes into SQLite with de-duplication."],["Output","Dashboards for equity indices, VIX and UST/CGB/JGB yield spreads, and an LLM summary of the day, on a schedule."]]},
  {id:"poly",c:"#9aa9ff",k:"Apr – Jun 2026",t:"Prediction-market trading strategies",
@@ -496,9 +503,9 @@ const ZH={
   ["銀行","銀行如何放貸、融資及匯報。","銀行是宏觀與真實生活相遇的地方：一次利率變動，會變成一筆貸款損失、一個資金缺口，或一家家族企業的決定。我想由頭到尾理解這條鏈。"],
   ["風險","VaR、信貸損失及壓力測試，用數字說話。","風險問的是一個誠實的問題：如果我錯了呢？壓力測試是一個附帶損益的宏觀故事，正是我兩個世界交匯之處。"]],
  lines:["用蒙地卡羅為美式期權定價","在數據遷移後對賬十億多條記錄","用 RAG 解讀央行聲明","用規則為投資者關係排名"],
- ui:{why:"為何在乎",open:"查看詳情",overview:"概覽",did:"我做了什麼",tools:"工具",prev:"上一個",next:"下一個",exp:"經歷",proj:"項目",hk:"香港",rail:["開始","關於","經歷","項目","技能","聯絡"],copied:"已複製"}
+ ui:{code:"GitHub",live:"線上示範",links:"連結",why:"為何在乎",open:"查看詳情",overview:"概覽",did:"我做了什麼",tools:"工具",prev:"上一個",next:"下一個",exp:"經歷",proj:"項目",hk:"香港",rail:["開始","關於","經歷","項目","技能","聯絡"],copied:"已複製"}
 };
-const UI_EN={why:"Why I care",open:"Open case study",overview:"Overview",did:"What I did",tools:"Tools",prev:"Previous",next:"Next",exp:"Experience",proj:"Project",hk:"Hong Kong",rail:["Start","About","Experience","Projects","Skills","Contact"],copied:"Copied"};
+const UI_EN={code:"GitHub",live:"Live demo",links:"Links",why:"Why I care",open:"Open case study",overview:"Overview",did:"What I did",tools:"Tools",prev:"Previous",next:"Next",exp:"Experience",proj:"Project",hk:"Hong Kong",rail:["Start","About","Experience","Projects","Skills","Contact"],copied:"Copied"};
 const STATIC_ZH={
  n1:"關於",n2:"經歷",n3:"項目",n4:"技能",n5:"聯絡",hc:"聯絡我",lg:"市場 · 衍生工具 · 風險 · 數據",
  chip:"香港 · 環球市場 · 衍生工具 · 銀行 · 風險 · 科技",
@@ -513,7 +520,7 @@ const STATIC_ZH={
  s6:"聯絡",ch:"一起聊<em>市場。</em>",em:"電郵",ft:"香港 · 為 GitHub Pages 而建"
 };
 
-let lang='en',cases,projs,skills,edu,awards,peaks,drama,beyond,focus,lines,all,U=UI_EN;
+let lk,lang='en',cases,projs,skills,edu,awards,peaks,drama,beyond,focus,lines,all,U=UI_EN;
 const LINES_EN=["pricing American options with Monte Carlo","reconciling 1B+ records after a migration","reading central banks with RAG","ranking investor relationships with rules"];
 const loc=()=>{const z=lang==='zh';U=z?Object.assign({},UI_EN,ZH.ui):UI_EN;
  cases=casesEN.map(c=>{if(!z)return c;const o=ZH.cases[c.id];return Object.assign({},c,o,{kp:c.kp.map((k,i)=>[k[0],o.kp[i]])})});
@@ -568,7 +575,8 @@ const ART={
 function renderAll(){loc();document.documentElement.lang=lang==='zh'?'zh-Hant-HK':'en';
 $('#fx').innerHTML=focus.map(f=>'<div class="fi" style="--c:'+f[1]+'"><svg viewBox="0 0 100 46" aria-hidden="true">'+f[4]+'</svg><h3>'+esc(f[0])+'</h3><p>'+esc(f[2])+'</p><div class="why"><b>'+esc(U.why)+'</b>'+esc(f[3])+'</div></div>').join('');
 $('#xl').innerHTML=cases.map((x,i)=>'<button class="xr rv" style="--c:'+x.c+'" data-id="'+x.id+'"><span class="n">0'+(i+1)+'</span><span class="d">'+esc(x.when)+'<br><span>'+esc(x.tag)+'</span></span><div><div class="co">'+esc(x.co.toUpperCase())+'</div><h3>'+esc(x.role)+'</h3><div class="k">'+esc(x.k)+'</div></div><span class="go">'+arrow+'</span></button>').join('');
-$('#pg').innerHTML=projs.map((p,i)=>'<button class="pc rv'+(i>1?' sm':'')+'" style="--c:'+p.c+';color:inherit" data-id="'+p.id+'">'+(ART[p.id]?'<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+ART[p.id]+'</svg>':'')+'<span class="k">'+esc(p.k)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.p)+'</p>'+(p.note?'<p class="note">'+esc(p.note)+'</p>':'')+'<span style="margin-top:auto"></span>'+'<div class="tags">'+p.tools.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div><span class="more">'+esc(U.open)+'</span></button>').join('');
+lk=p=>p.links?'<div class="plk">'+p.links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+(l[0]==='gh'?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>'+esc(U.code):'<span class="dot"></span>'+esc(U.live))+' ↗</a>').join('')+'</div>':'';
+$('#pg').innerHTML=projs.map((p,i)=>'<article tabindex="0" role="button" class="pc rv'+(i>1?' sm':'')+'" style="--c:'+p.c+';color:inherit" data-id="'+p.id+'">'+(ART[p.id]?'<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+ART[p.id]+'</svg>':'')+'<span class="k">'+esc(p.k)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.p)+'</p>'+(p.note?'<p class="note">'+esc(p.note)+'</p>':'')+'<span style="margin-top:auto"></span>'+'<div class="tags">'+p.tools.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+lk(p)+'<span class="more">'+esc(U.open)+'</span></article>').join('');
 $('#sg').innerHTML=skills.map(s=>'<div class="sk rv"><h3>'+esc(s.h)+'</h3><div class="tags">'+s.l.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>').join('')+'';
 $('#edu').innerHTML=edu;
 $('#aw').innerHTML=awards.map(a=>'<div class="sk rv" style="--c:'+a[3]+'"><b>'+esc(a[0])+'</b><h3>'+esc(a[1])+'</h3><p style="margin:0;color:#cbd8ea">'+esc(a[2])+'</p></div>').join('');
@@ -637,17 +645,18 @@ const render=x=>{const i=all.indexOf(x),pv=all[(i-1+all.length)%all.length],nx=a
  (ART[x.id]?'<div class="pc-h" style="padding-bottom:0"><svg class="art" viewBox="0 0 400 150" style="display:block;width:100%;height:170px;color:'+x.c+'" aria-hidden="true">'+ART[x.id]+'</svg></div>':'')+'<div class="pc-h"><div class="co">'+esc(x.co)+'</div><h2>'+esc(x.role)+'</h2><div class="when">'+esc(x.when)+(x.kind==='exp'?' · '+U.hk:'')+'</div>'+
  '<div class="kp">'+x.kp.map(k=>'<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>').join('')+'</div></div>'+
  '<div class="pb"><h4>'+esc(U.overview)+'</h4><p>'+esc(x.sum)+'</p><h4>'+esc(U.did)+'</h4><div class="steps">'+x.steps.map((s,j)=>'<div><i>'+(j+1)+'</i><span><strong>'+esc(s[0])+'</strong><p>'+esc(s[1])+'</p></span></div>').join('')+'</div>'+
- '<h4>'+esc(U.tools)+'</h4><div class="tags">'+x.tools.map(t=>'<span style="color:'+x.c+';border-color:'+x.c+'55;background:'+x.c+'18">'+esc(t)+'</span>').join('')+'</div>'+
+ (x.links?'<h4>'+esc(U.links)+'</h4>'+lk(x):'')+'<h4>'+esc(U.tools)+'</h4><div class="tags">'+x.tools.map(t=>'<span style="color:'+x.c+';border-color:'+x.c+'55;background:'+x.c+'18">'+esc(t)+'</span>').join('')+'</div>'+
  
  '<div class="pnav"><button data-go="'+pv.id+'"><small>'+esc(U.prev)+'</small>'+esc(pv.role)+'</button><button data-go="'+nx.id+'"><small>'+esc(U.next)+'</small>'+esc(nx.role)+'</button></div></div>';
  pn.scrollTop=0};
 const open=id=>{const x=all.find(c=>c.id===id);if(!x)return close(true);if(!pn.classList.contains('on'))lastFocus=document.activeElement;render(x);pn.classList.add('on');ov.classList.add('on');document.body.classList.add('lock');setTimeout(()=>{const c=$('#cls');c&&c.focus()},50)};
 const close=quiet=>{pn.classList.remove('on');ov.classList.remove('on');document.body.classList.remove('lock');if(!quiet&&all.some(c=>'#'+c.id===location.hash))history.replaceState(null,'',location.pathname+location.search);lastFocus&&lastFocus.focus&&lastFocus.focus()};
 const go=id=>{if(location.hash==='#'+id)open(id);else location.hash=id};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-id],[data-go]');if(b){e.preventDefault();go(b.dataset.id||b.dataset.go);return}if(e.target.closest('#cls')||e.target===ov)close()});
+document.addEventListener('click',e=>{if(e.target.closest('.plk a'))return;const b=e.target.closest('[data-id],[data-go]');if(b){e.preventDefault();go(b.dataset.id||b.dataset.go);return}if(e.target.closest('#cls')||e.target===ov)close()});
 addEventListener('keydown',e=>{if(!pn.classList.contains('on'))return;if(e.key==='Escape')close();const x=all.find(c=>'#'+c.id===location.hash);if(!x)return;const i=all.indexOf(x);if(e.key==='ArrowRight')go(all[(i+1)%all.length].id);if(e.key==='ArrowLeft')go(all[(i-1+all.length)%all.length].id)});
 const route=()=>{const id=location.hash.slice(1);if(all.some(c=>c.id===id))open(id);else if(pn.classList.contains('on'))close(true)};
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('article.pc[data-id]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(c.dataset.id)}});route();
 }
 </script>
 </body>
